@@ -1,0 +1,24 @@
+fastbrick-mac (amonet-crown-macos)
+==================================
+
+This is an unofficial macOS client for the amonet "fastbrick" bootloader
+unlock exploit for the Amazon Echo Show 8, 1st generation (2019, "crown").
+
+The exploit itself was developed by k4y0z and r0rt1z2 and contributors.
+Original project and instructions:
+  https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687/
+Source: https://github.com/R0rt1z2/amonet (branch mt8163-crown)
+
+The upstream amonet source is licensed as follows:
+  - GPLv2: brom-payload (includes Linux kernel code)
+  - MIT: lk-payload, modules, microloader
+
+This repository does not include any amonet source files, binaries, or
+exploit payloads. It contains only an independently written Python client
+that reproduces the fastboot command sequence of the upstream Linux
+fastboot binary, plus tests. The user must obtain the payload separately
+from the XDA thread.
+
+Not affiliated with or endorsed by Amazon, amonet, or XDA. Use at your own
+risk: bootloader unlocking can permanently damage your device and may affect
+warranty or support.

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Never commit device-specific data, payloads, or firmware
+*.img
+*.bin
+*.zip
+*.key
+*.pem
+
+*.log
+.DS_Store
+.idea/
+.vscode/
