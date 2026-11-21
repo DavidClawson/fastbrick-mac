@@ -61,6 +61,7 @@ Only the sha256 of the v2.0.2 `fastbrick.img` is trusted by default. An unrecogn
 - `flash:brick` replying `FAIL the command you input is restricted on locked hw` is **expected** — the exploit fires asynchronously. Do not treat it as a failure.
 - The device then goes silent, drops off USB, shows a ~10 second on-screen countdown, rewrites its bootloader, and reboots into TWRP. This can take up to 5 minutes.
 - Any silence or USB drop **after the full payload was sent** is treated as success. The script will not send the payload a second time.
+- Note the two signals are treated differently: `flash:brick` answering `FAIL` followed by the device dropping off USB is the **reliable** trigger (the rewrite is underway). A stall *during* the transfer itself is reported as success too, but it is a heuristic — if the device reappears in fastboot without rebooting into TWRP, the exploit did not fire; re-run the script.
 - If the device reappears in fastboot without rebooting, the exploit did not trigger: no bootloader rewrite is in progress and you can safely re-run the script.
 - If the device does not come back in fastboot after a *failed* attempt, the script stops rather than retrying forever. Reconnect it and re-run.
 

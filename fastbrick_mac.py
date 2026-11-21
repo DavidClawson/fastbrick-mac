@@ -80,8 +80,10 @@ class UsbTransport:
                             continue
                         if self.serial and d.serial_number != self.serial:
                             continue
-                        ep_out = next(e for e in intf if not e.bEndpointAddress & 0x80)
-                        ep_in = next(e for e in intf if e.bEndpointAddress & 0x80)
+                        ep_out = next((e for e in intf if not e.bEndpointAddress & 0x80), None)
+                        ep_in = next((e for e in intf if e.bEndpointAddress & 0x80), None)
+                        if ep_out is None or ep_in is None:
+                            continue
                         self.dev, self.intf = d, intf.bInterfaceNumber
                         self.ep_out, self.ep_in = ep_out.bEndpointAddress, ep_in.bEndpointAddress
                         self.dev.set_configuration()
@@ -110,9 +112,12 @@ class UsbTransport:
 
     def recv(self, timeout):
         try:
-            return bytes(self.dev.read(self.ep_in, 256, timeout=int(timeout * 1000)))
+            resp = bytes(self.dev.read(self.ep_in, 256, timeout=int(timeout * 1000)))
         except self.usb.core.USBTimeoutError:
             raise Timeout("no response")
+        if len(resp) < 4:
+            raise Timeout("truncated response ({})".format(len(resp)))
+        return resp
 
     def close(self):
         if self.dev is not None:

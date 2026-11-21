@@ -5,13 +5,14 @@ Records the exact command sequence and download payloads a fastboot client
 sends, so different fastboot builds can be compared without touching the
 real device.
 
-Usage: fake_fastboot.py <port> <log.json> [hang|crown] [max-download-size]
+Usage: fake_fastboot.py <port> <log.json> [hang|crown] [max-download-size] [bind-host]
 
 "hang" simulates the exploit firing: after the oversized download completes,
 the device stops responding.
 "crown" reproduces the real crown's observed behavior (2026-11-21): the
 oversized download is accepted, flash:brick answers "FAIL the command you
 input is restricted on locked hw", then the device goes silent.
+Binds to 127.0.0.1 by default; pass a host as the 5th argument to change.
 """
 import hashlib
 import json
@@ -104,10 +105,11 @@ def session(conn, log):
 
 def main():
     port, out = int(sys.argv[1]), sys.argv[2]
+    host = sys.argv[5] if len(sys.argv) > 5 else "127.0.0.1"
     log = []
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    srv.bind(("0.0.0.0", port))
+    srv.bind((host, port))
     srv.listen(1)
     srv.settimeout(120)
     try:
