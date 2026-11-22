@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""amonet-fastbrick for macOS (Echo Show 8 1st gen / crown).
+"""amonet-fastbrick for macOS (Echo Show 8 1st gen / crown, Echo Show 5
+gen 1 / checkers, Echo Show 5 gen 2 / cronos).
 
 A drop-in replacement for amonet's fastbrick.sh that does not depend on a
 Linux fastboot binary. Modern fastboot (platform-tools >= ~30) refuses to
@@ -15,6 +16,9 @@ bundled Linux fastboot sends:
 Usage:
     fastbrick_mac.py --amonet <dir> [--dry-run]           # real device (USB)
     fastbrick_mac.py --amonet <dir> --tcp 127.0.0.1:5554  # fake device, testing
+
+Supported devices (auto-detected from `getvar product`): CROWN (Echo Show 8
+1st gen), CHECKERS (Echo Show 5 1st gen), CRONOS (Echo Show 5 2nd gen).
 
 This unlocks the bootloader; it does not install Android. See README.md for
 setup, safety warnings and the XDA thread.
@@ -33,8 +37,27 @@ import time
 KNOWN_IMAGES = {
     # amonet-crown-v2.0.2.zip -> amonet/bin/fastbrick.img
     "6b899c2919933b94a8c3e3454c22fe733d1a346d87c27640554a828aae9c6e9a": "amonet-crown v2.0.2",
+    # amonet-checkers-v2.0.1.zip and amonet-cronos-v2.0.1.zip: their
+    # fastbrick.img sha256 must be pinned here after verifying the download
+    # (shasum -a 256 amonet/bin/fastbrick.img, and for checkers also
+    # amonet/bin/fastbrick-20240709.img) against the XDA thread's checksums.
 }
-EXPECTED_PRODUCT = "CROWN"
+
+# fastboot getvar product -> friendly name. Same exploit chain (MT8163
+# bootrom -> LK) across all three; only the payload image differs.
+DEVICES = {
+    "CROWN": "Echo Show 8 1st gen (2019)",
+    "CHECKERS": "Echo Show 5 1st gen (2019)",
+    "CRONOS": "Echo Show 5 2nd gen (2021)",
+}
+
+# checkers' amonet zip carries two payloads: units whose LK build is
+# 44072a3-20240709_170103 (Fire OS 6.5.7.x, July 2024) need
+# fastbrick-20240709.img; older LK builds use the default fastbrick.img
+# (fastbrick.sh's IMAGE_MAP in fastbrick/checkers/profile.sh).
+CHECKERS_IMAGE_MAP = {
+    "44072a3-20240709": "fastbrick-20240709.img",
+}
 RESPONSE_TIMEOUT = 8.0  # matches `timeout 8` in fastbrick.sh
 DATA_WRITE_TIMEOUT = 60.0
 USB_CHUNK = 16 * 1024  # Linux fastboot's MAX_USBFS_BULK_SIZE
@@ -226,14 +249,36 @@ class Fastboot:
 # fastbrick flow (mirrors fastbrick.sh)
 # --------------------------------------------------------------------------
 
-def load_image(amonet_dir):
-    path = os.path.join(amonet_dir, "bin", "fastbrick.img")
+def select_image(amonet_dir, product, lk_build_desc):
+    """Pick the payload file for this device, mirroring amonet's profile.sh.
+
+    crown and cronos ship a single bin/fastbrick.img. checkers ships two:
+    fastbrick.sh's IMAGE_MAP sends units with the July 2024 LK build
+    (44072a3-20240709_*) to bin/fastbrick-20240709.img; everything else uses
+    the default image. If the mapped image is missing we refuse rather than
+    silently falling back to the wrong payload, matching upstream.
+    """
+    name = "fastbrick.img"
+    if product == "CHECKERS":
+        for prefix, mapped in CHECKERS_IMAGE_MAP.items():
+            if (lk_build_desc or "").startswith(prefix):
+                name = mapped
+                break
+    path = os.path.join(amonet_dir, "bin", name)
     if not os.path.isfile(path):
-        sys.exit("{}Payload not found: {}{}".format(RED, path, RESET))
+        sys.exit("{}Payload not found: {}{}{}".format(
+            RED, path,
+            "" if name == "fastbrick.img" else
+            " (LK build {} needs its own payload; your amonet zip is missing it)".format(lk_build_desc),
+            RESET))
+    return path
+
+
+def load_image(amonet_dir, product, lk_build_desc):
+    path = select_image(amonet_dir, product, lk_build_desc)
     with open(path, "rb") as f:
         data = f.read()
-    digest = hashlib.sha256(data).hexdigest()
-    return path, data, digest
+    return path, data, hashlib.sha256(data).hexdigest()
 
 
 def wait_for_device(transport):
@@ -245,12 +290,15 @@ def wait_for_device(transport):
     print(CYAN + "Found " + transport.describe() + RESET)
 
 
-def preflight(fb, image, digest):
-    """Read-only checks. Returns the device's max-download-size."""
+def preflight(fb):
+    """Read-only device checks. Returns (product, lk_build_desc, max-download-size)."""
     product = fb.getvar("product")
     print(CYAN + "Product: {}".format(product) + RESET)
-    if product != EXPECTED_PRODUCT:
-        sys.exit(RED + "This is not an Echo Show 8 1st gen (expected CROWN). Aborting." + RESET)
+    if product not in DEVICES:
+        sys.exit(RED + "Unsupported device (product {}). This tool supports: {}. "
+                       "Device was not modified.".format(
+                           product, ", ".join("{} ({})".format(p, DEVICES[p]) for p in DEVICES)) + RESET)
+    print(CYAN + "Device: {}".format(DEVICES[product]) + RESET)
 
     if (fb.getvar("unlock_status") or "").lower() == "true":
         print(GREEN + "Bootloader is already unlocked - nothing to do." + RESET)
@@ -262,8 +310,11 @@ def preflight(fb, image, digest):
     if m and int(m.group(1)) >= 2026:
         sys.exit(RED + "This firmware ({}) is patched; the exploit will not work. "
                        "Device was not modified.".format(m.group(1)) + RESET)
+    return product, lk, int(fb.getvar("max-download-size") or "0", 16)
 
-    max_dl = int(fb.getvar("max-download-size") or "0", 16)
+
+def verify_payload(image, digest, max_dl, path):
+    print(CYAN + "Payload: {}".format(path) + RESET)
     print(CYAN + "max-download-size: {} bytes; payload: {} bytes (+{})".format(
         max_dl, len(image), len(image) - max_dl) + RESET)
     if len(image) <= max_dl:
@@ -274,9 +325,8 @@ def preflight(fb, image, digest):
     print(CYAN + "Payload sha256: {} ({})".format(
         digest[:16] + "...", known or "UNRECOGNIZED") + RESET)
     if not known:
-        sys.exit(RED + "Unrecognized fastbrick.img - refusing to send it. "
+        sys.exit(RED + "Unrecognized payload - refusing to send it. "
                        "Add its hash to KNOWN_IMAGES only if you trust it." + RESET)
-    return max_dl
 
 
 def progress_printer(total):
@@ -384,13 +434,14 @@ def main():
     if args.yes and not args.tcp:
         sys.exit("--yes is only allowed with --tcp")
 
-    path, image, digest = load_image(args.amonet)
     transport = TcpTransport(args.tcp) if args.tcp else UsbTransport(args.serial)
     fb = Fastboot(transport, verbose=args.verbose)
 
     print(CYAN + "amonet-fastbrick (macOS port) - exploit by k4y0z & R0rt1z2" + RESET)
     wait_for_device(transport)
-    preflight(fb, image, digest)
+    product, lk, max_dl = preflight(fb)
+    path, image, digest = load_image(args.amonet, product, lk)
+    verify_payload(image, digest, max_dl, path)
 
     if args.dry_run:
         print(GREEN + "\nDry run complete: all checks passed, nothing was sent. "

@@ -5,14 +5,22 @@ Instructions for AI coding agents working in this repository.
 ## What this repo is
 
 An unofficial **macOS** Python client for the amonet `fastbrick` bootloader
-unlock on the **Echo Show 8 1st gen (2019, "crown")**. It speaks fastboot over
-USB/pyusb (or TCP for testing). It **unlocks the bootloader** — it does not
-install Android. The exploit payload (`fastbrick.img`) is NOT in this repo.
+unlock on the **MT8163 Echo Shows**: Echo Show 8 1st gen (2019, "crown"),
+Echo Show 5 1st gen (2019, "checkers") and Echo Show 5 2nd gen (2021,
+"cronos"). It speaks fastboot over USB/pyusb (or TCP for testing). It
+**unlocks the bootloader** — it does not install Android. The exploit payload
+(`fastbrick.img`; checkers also ships `fastbrick-20240709.img` for July-2024
+LK builds) is NOT in this repo.
+
+Only the crown v2.0.2 payload sha256 is pinned in `KNOWN_IMAGES`. The
+checkers/cronos payloads must be pinned the same way after verifying them
+against a real device — until then the script refuses those images.
 
 ## Layout
 
 - `fastbrick_mac.py` — the client (transport, preflight, exploit sequence)
-- `tests/fake_fastboot.py` — TCP emulator of the device bootloader
+- `tests/fake_fastboot.py` — TCP emulator of the device bootloader (poses as
+  crown/checkers/cronos via its 6th CLI argument)
 - `tests/test_fastbrick.py` — regression tests (harmless fixture image)
 - `README.md` — user-facing setup, warnings, scope
 - `NOTICE` / `LICENSE` — attribution (k4y0z, r0rt1z2) and MIT license
@@ -63,5 +71,6 @@ Python lacks pyusb. Clean up `__pycache__/` before committing.
 
 ## Repo
 
-Public GitHub repo: `DavidClawson/amonet-crown-macos` (default branch `main`).
-The XDA thread and upstream amonet are credited in `NOTICE` and `README.md`.
+Public GitHub repo: `DavidClawson/fastbrick-mac` (default branch `main`, formerly
+`amonet-crown-macos` — that URL redirects). The XDA threads and upstream amonet are
+credited in `NOTICE` and `README.md`.

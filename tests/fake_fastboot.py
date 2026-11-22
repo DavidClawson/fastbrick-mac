@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Fake fastboot device over TCP, mimicking the crown's LK bootloader.
+"""Fake fastboot device over TCP, mimicking the Echo Show's LK bootloader.
 
 Records the exact command sequence and download payloads a fastboot client
 sends, so different fastboot builds can be compared without touching the
 real device.
 
-Usage: fake_fastboot.py <port> <log.json> [hang|crown] [max-download-size] [bind-host]
+Usage: fake_fastboot.py <port> <log.json> [hang|crown|locked] [max-download-size] [bind-host] [product] [lk_build_desc]
 
 "hang" simulates the exploit firing: after the oversized download completes,
 the device stops responding.
-"crown" reproduces the real crown's observed behavior (2026-11-21): the
-oversized download is accepted, flash:brick answers "FAIL the command you
-input is restricted on locked hw", then the device goes silent.
+"crown"/"locked" reproduce the observed behavior on a locked device (crown
+2026-11-21; checkers/cronos report the same): the oversized download is
+accepted, flash:brick answers "FAIL the command you input is restricted on
+locked hw", then the device goes silent.
+The optional product/lk_build_desc arguments override the getvar answers
+(default CROWN / c4de3f1-20190928_003805) to pose as a different Echo Show.
 Binds to 127.0.0.1 by default; pass a host as the 5th argument to change.
 """
 import hashlib
@@ -31,8 +34,11 @@ VARS = {
 
 MODE = sys.argv[3] if len(sys.argv) > 3 else ""
 HANG = MODE == "hang"
-CROWN = MODE == "crown"
 MAX_DL = sys.argv[4] if len(sys.argv) > 4 else VARS["max-download-size"]
+if len(sys.argv) > 6 and sys.argv[6]:
+    VARS["product"] = sys.argv[6]
+if len(sys.argv) > 7 and sys.argv[7]:
+    VARS["lk_build_desc"] = sys.argv[7]
 fired = False
 
 
@@ -93,7 +99,7 @@ def session(conn, log):
                 conn.recv(1)  # block until client gives up
                 return "gone"
             send_packet(conn, b"OKAY")
-        elif CROWN and cmd == "flash:brick":
+        elif MODE in ("crown", "locked") and cmd == "flash:brick":
             send_packet(conn, b"FAILthe command you input is restricted on locked hw")
             fired = True
             log.append({"event": "device dropped off USB (exploit running)"})
