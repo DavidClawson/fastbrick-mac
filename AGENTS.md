@@ -12,9 +12,10 @@ Echo Show 5 1st gen (2019, "checkers") and Echo Show 5 2nd gen (2021,
 (`fastbrick.img`; checkers also ships `fastbrick-20240709.img` for July-2024
 LK builds) is NOT in this repo.
 
-Only the crown v2.0.2 payload sha256 is pinned in `KNOWN_IMAGES`. The
-checkers/cronos payloads must be pinned the same way after verifying them
-against a real device — until then the script refuses those images.
+`KNOWN_IMAGES` pins crown v2.0.2 and both checkers v2.0.2 payloads (crown
+and checkers have each unlocked a real unit; see README "Tested devices").
+The cronos payload must be pinned the same way after verifying it — until
+then the script refuses it.
 
 ## Layout
 

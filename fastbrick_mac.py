@@ -37,10 +37,14 @@ import time
 KNOWN_IMAGES = {
     # amonet-crown-v2.0.2.zip -> amonet/bin/fastbrick.img
     "6b899c2919933b94a8c3e3454c22fe733d1a346d87c27640554a828aae9c6e9a": "amonet-crown v2.0.2",
-    # amonet-checkers-v2.0.1.zip and amonet-cronos-v2.0.1.zip: their
-    # fastbrick.img sha256 must be pinned here after verifying the download
-    # (shasum -a 256 amonet/bin/fastbrick.img, and for checkers also
-    # amonet/bin/fastbrick-20240709.img) against the XDA thread's checksums.
+    # amonet-checkers-v2.0.2.zip (zip sha256 4d047f40...0cc9).
+    # fastbrick-20240709.img unlocked a real checkers (LK 44072a3-20240709_170103)
+    # on 2026-12-01. fastbrick.img ships in the same zip; it is the payload
+    # for pre-2024 LK builds, which no real unit has tested with this client yet.
+    "c57acac911b8dc9c7f5fec2df25ba04ba8b70a26da14313c8a0d242e984d6091": "amonet-checkers v2.0.2 (20240709 LK)",
+    "9c486bc2e5869eef19f292a145008f60581c2ba07c4cde9c64e913d2f1cdfcc7": "amonet-checkers v2.0.2",
+    # amonet-cronos: not verified yet. Pin its fastbrick.img sha256 here only
+    # after checking the download against the XDA thread.
 }
 
 # fastboot getvar product -> friendly name. Same exploit chain (MT8163

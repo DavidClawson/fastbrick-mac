@@ -2,11 +2,13 @@
 
 An unofficial **macOS** port of amonet's `fastbrick.sh`. It unlocks the bootloader from a Mac by speaking the fastboot protocol directly over USB. It supports the three MT8163 Echo Shows that amonet's unified `mt8163-echo-show` branch supports:
 
-| Device | Codename | Product (fastboot) | XDA thread |
-| --- | --- | --- | --- |
-| Echo Show 8, 1st gen (2019) | crown | `CROWN` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687/) |
-| Echo Show 5, 1st gen (2019) | checkers | `CHECKERS` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/) |
-| Echo Show 5, 2nd gen (2021) | cronos | `CRONOS` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/) |
+| Device | Codename | Product (fastboot) | XDA thread | Tested on real hardware |
+| --- | --- | --- | --- | --- |
+| Echo Show 8, 1st gen (2019) | crown | `CROWN` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687/) | ✅ 2026-11-21 |
+| Echo Show 5, 1st gen (2019) | checkers | `CHECKERS` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/) | ✅ 2026-12-01 |
+| Echo Show 5, 2nd gen (2021) | cronos | `CRONOS` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/) | not yet |
+
+See [Tested devices](#tested-devices) for exactly what was run, and [docs/after-unlock.md](docs/after-unlock.md) for installing LineageOS and getting ADB working afterwards.
 
 The Echo Show 5 3rd gen (2023, "hypnos") and Echo Show 8 2nd gen (2021, "athena") use different SoCs and are **not** supported by amonet or this script.
 
@@ -45,9 +47,9 @@ No adb/fastboot installation is needed for this script itself; you only need tho
 
 1. Download the amonet zip for your device from its XDA thread (login required) and extract it:
    - Show 8 1st gen: `amonet-crown-v2.0.2.zip`
-   - Show 5 1st gen: `amonet-checkers-v2.0.1.zip`
+   - Show 5 1st gen: `amonet-checkers-v2.0.2.zip`
    - Show 5 2nd gen: `amonet-cronos-v2.0.1.zip`
-2. Note the directory that contains `bin/fastbrick.img` (e.g. `.../amonet-checkers-v2.0.1/amonet`). checkers' zip also carries `bin/fastbrick-20240709.img`; the script picks between them automatically from the device's LK build.
+2. Note the directory that contains `bin/fastbrick.img` (e.g. `.../amonet-checkers-v2.0.2/amonet`). checkers' zip also carries `bin/fastbrick-20240709.img`; the script picks between them automatically from the device's LK build.
 3. Put the device in fastboot: power off, hold **Volume Down + Volume Up + Mute**, plug in power, wait for `=> FASTBOOT mode...`, then connect micro‑USB.
 4. Run the read-only checks first:
 
@@ -63,7 +65,7 @@ No adb/fastboot installation is needed for this script itself; you only need tho
 
    Type `YES` when prompted. Use `--serial <serial>` if more than one device is connected, and `-v` for the full command/response log.
 
-Only the sha256 of the crown v2.0.2 `fastbrick.img` is trusted by default (the checkers and cronos payloads have not been verified against a real device yet — the same pinning applies once they are). An unrecognized payload is **refused**. To pin a new one, verify it against the zip's published checksums, then add its digest to `KNOWN_IMAGES` deliberately — do not do this just to make a warning go away. `--yes` is intentionally allowed only with `--tcp` (the test device), never on real hardware.
+Only pinned payloads are trusted: crown v2.0.2 `fastbrick.img`, and both checkers v2.0.2 payloads (`fastbrick-20240709.img`, which unlocked a real unit, and the default `fastbrick.img` from the same zip). The cronos payload has not been verified yet and is refused until it is pinned. An unrecognized payload is **refused**. To pin a new one, verify it against the zip's published checksums, then add its digest to `KNOWN_IMAGES` deliberately — do not do this just to make a warning go away. `--yes` is intentionally allowed only with `--tcp` (the test device), never on real hardware.
 
 ## What to expect
 
@@ -116,11 +118,31 @@ python3 fastbrick_mac.py --amonet /tmp/fixture --tcp 127.0.0.1:5554 --yes -v
 
 - **`libusb not found`** → `brew install libusb`.
 - **`Unsupported device (product ...)`** → the device answered fastboot but is not a crown/checkers/cronos Echo Show. The Show 5 3rd gen (2023) and Show 8 2nd gen (2021) use different SoCs and are not supported.
-- **`Payload not found: .../fastbrick-20240709.img`** → your checkers unit runs the July 2024 LK build, whose payload your amonet zip is missing. Re-download the complete `amonet-checkers-v2.0.1.zip`; do not substitute the default image.
+- **`Payload not found: .../fastbrick-20240709.img`** → your checkers unit runs the July 2024 LK build, whose payload your amonet zip is missing. Re-download the complete `amonet-checkers-v2.0.2.zip`; do not substitute the default image.
 - **`This firmware ... is patched`** → LK build is from 2026 or later. The exploit will not work; do not proceed.
-- **`Unrecognized payload`** → you are using a payload whose sha256 is not pinned in `KNOWN_IMAGES`. Verify its provenance (crown v2.0.2 is the only verified one) before adding the digest.
+- **`Unrecognized payload`** → you are using a payload whose sha256 is not pinned in `KNOWN_IMAGES`. Verify its provenance (crown v2.0.2 and checkers v2.0.2 are pinned) before adding the digest.
 - **"Waiting for the device in fastboot mode..." forever** → check the button combo and USB cable; the device must show `=> FASTBOOT mode...` before connecting.
 - **`eMMC-RO` / `Device mismatch`** → hardware failure or wrong payload; the script aborts without writing.
+
+## Tested devices
+
+**Echo Show 8 1st gen (crown), 2026-11-21.** Factory 2019 LK (`c4de3f1-20190928_003805`), amonet-crown v2.0.2, Apple Silicon Mac. The download was accepted, `flash:brick` answered `FAIL ... restricted on locked hw`, then the device went silent and rebooted into TWRP 3.7.0_9-0. Then LineageOS 18.1 (`lineage-18.1-20261101-UNOFFICIAL-crown.zip`) was sideloaded.
+
+**Echo Show 5 1st gen (checkers, model H23K37), 2026-12-01.** The unit had been updated to the July 2024 LK (`44072a3-20240709_170103`, preloader `79a3b50-20231019`), so the script picked `fastbrick-20240709.img` from amonet-checkers v2.0.2. Read-only `--dry-run` first, then the real run on an Apple Silicon Mac:
+
+```
+Product: CHECKERS
+LK build: 44072a3-20240709_170103
+Payload: bin/fastbrick-20240709.img
+max-download-size: 114294784 bytes; payload: 114468012 bytes (+173228)
+Payload sha256: c57acac911b8dc9c... (amonet-checkers v2.0.2 (20240709 LK))
+Attempt 1...
+Exploit most likely successful (no response after download).
+```
+
+It fired on the first attempt: the device went silent right after the download, without the `FAIL` reply crown gives. It came back in TWRP 3.7.0_9-0 (`checkers`) about 40 seconds later, and then took `lineage-18.1-20261101-UNOFFICIAL-checkers.zip` with the same sideload flow (install took 127 s). The bundled Linux `bin/fastboot` in the checkers zip is byte-identical to crown's, and the emulator confirms this script sends the same command sequence and payload bytes to a checkers unit.
+
+The device had never been set up or connected to Wi-Fi before the unlock. A unit that had already updated to a 2026 Fire OS build would have been refused by the patched-firmware check.
 
 ## Credits and license
 
