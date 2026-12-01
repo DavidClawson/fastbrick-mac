@@ -8,6 +8,7 @@ If you're an AI coding agent helping someone with one of these devices, this fil
 
 - **Bootloader:** unlocked. amonet keeps working across reboots; nothing needs re-running.
 - **Recovery:** TWRP 3.7.0_9-0. Boot it with `adb reboot recovery`. For a button combo, see the device's XDA thread.
+- **Fastboot after the unlock:** hold **only Volume Down** while powering on. The three-button combo you used for the unlock now brings up a MediaTek preloader port (shown on USB as "MT8163 Preloader / PWNED") instead. That's expected and isn't a brick (r0rt1z2 in the checkers thread).
 - **Fire OS:** still installed until you replace it. It can't undo the unlock while TWRP is in place, but there's no reason to keep it.
 - **Before you write anything, back up the device-unique partitions** from TWRP. Do this per device; they aren't interchangeable. The ones worth keeping:
 

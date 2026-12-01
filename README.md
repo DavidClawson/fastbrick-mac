@@ -16,7 +16,11 @@ The Echo Show 5 3rd gen (2023, "hypnos") and Echo Show 8 2nd gen (2021, "athena"
 
 > **This unlocks the bootloader. It does not install Android.** A successful run ends in TWRP. Flashing LineageOS or Fire OS is a separate step — see [After the unlock](#after-the-unlock).
 
-> ⚠️ **Read before running.** The exploit was patched in Fire OS **6575.1 (NS65751/8848)**, released around 2026-11-02. **Do not let the device connect to Wi‑Fi or update before unlocking.** Once the payload is sent, the bootloader rewrites itself for up to ~5 minutes — **do not unplug power or USB** during that time or the device will be permanently bricked. Always take the backup described in the XDA thread first.
+> ⚠️ **Read before running.**
+> - **Check your device's XDA thread for the current firmware advice before you let it update.** Fire OS **6575.1 (NS65751/8848)**, released around 2026-11-02, patched the exploit. On the **Echo Show 8 1st gen**, keep the device off Wi-Fi and don't update. On the **Echo Show 5 (1st and 2nd gen)**, Amazon later reverted the fix: r0rt1z2 [reported on 2026-11-19](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/) that build **NS65751/8851** can be unlocked again. That advice may change.
+> - This script refuses any LK build dated 2026 or later (the same cutoff as upstream's `fastbrick.sh` in the v2.0.2 zips). Until 8851's LK build string has been confirmed, an Echo Show 5 on 8851 may be refused even though the exploit works on it. If you hit that, use the official package from the XDA thread, and please open an issue with your `fastboot getvar lk_build_desc` output.
+> - Once the payload is sent, the bootloader rewrites itself for up to ~5 minutes. **Do not unplug power or USB** during that time, or the device will be permanently bricked.
+> - Always take the backup described in the XDA thread first.
 
 ## Why a separate script
 
@@ -121,7 +125,8 @@ python3 fastbrick_mac.py --amonet /tmp/fixture --tcp 127.0.0.1:5554 --yes -v
 - **`libusb not found`** → `brew install libusb`.
 - **`Unsupported device (product ...)`** → the device answered fastboot but is not a crown/checkers/cronos Echo Show. The Show 5 3rd gen (2023) and Show 8 2nd gen (2021) use different SoCs and are not supported.
 - **`Payload not found: .../fastbrick-20240709.img`** → your checkers unit runs the July 2024 LK build, whose payload your amonet zip is missing. Re-download the complete `amonet-checkers-v2.0.2.zip`; do not substitute the default image.
-- **`This firmware ... is patched`** → LK build is from 2026 or later. The exploit will not work; do not proceed.
+- **`This firmware ... is patched`** → LK build is from 2026 or later. On the Echo Show 8 1st gen, the exploit won't work, so don't proceed. On the Echo Show 5, Fire OS NS65751/8851 reportedly works again (see the warning at the top), but this script doesn't allow it yet. Use the official package from the XDA thread and open an issue with your LK build string.
+- **checkers stuck on "Sending payload" forever with LK `3c87b1c-20220128_*`** → several users in the [checkers thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/) report that v2.0.2's default `fastbrick.img` never triggers on this build ("USB Transferring… / USB Transmission OK" loops on screen), while the older **amonet-checkers-v1.1.6** from the thread's first post works. This script bounds the retries and stops, so it's safe, but it can't succeed with v2.0.2 here. v1.1.6's payload isn't pinned in `KNOWN_IMAGES`; if you use it, verify it and pin its sha256 deliberately, or use the official `fastbrick.sh`/`.bat` from that zip on Linux or Windows.
 - **`Unrecognized payload`** → you are using a payload whose sha256 is not pinned in `KNOWN_IMAGES`. Verify its provenance (crown v2.0.2 and checkers v2.0.2 are pinned) before adding the digest.
 - **"Waiting for the device in fastboot mode..." forever** → check the button combo and USB cable; the device must show `=> FASTBOOT mode...` before connecting.
 - **`eMMC-RO` / `Device mismatch`** → hardware failure or wrong payload; the script aborts without writing.
@@ -144,7 +149,7 @@ Exploit most likely successful (no response after download).
 
 It fired on the first attempt: the device went silent right after the download, without the `FAIL` reply crown gives. It came back in TWRP 3.7.0_9-0 (`checkers`) about 40 seconds later, and then took `lineage-18.1-20261101-UNOFFICIAL-checkers.zip` with the same sideload flow (install took 127 s). The bundled Linux `bin/fastboot` in the checkers zip is byte-identical to crown's, and the emulator confirms this script sends the same command sequence and payload bytes to a checkers unit.
 
-The device had never been set up or connected to Wi-Fi before the unlock. A unit that had already updated to a 2026 Fire OS build would have been refused by the patched-firmware check.
+The device had never been set up or connected to Wi-Fi before the unlock.
 
 ## Credits and license
 
