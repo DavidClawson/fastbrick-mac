@@ -15,3 +15,7 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+
+# repo pulse analytics log (local only)
+/docs/analytics/

@@ -1,6 +1,8 @@
-# fastbrick-mac
+# Unlock (jailbreak) an Amazon Echo Show 5 or Echo Show 8 from a Mac
 
-An unofficial **macOS** port of amonet's `fastbrick.sh`. It unlocks the bootloader from a Mac by speaking the fastboot protocol directly over USB. It supports the three MT8163 Echo Shows that amonet's unified `mt8163-echo-show` branch supports:
+**fastbrick-mac** unlocks the bootloader of the 1st-gen Echo Show 5, 2nd-gen Echo Show 5 and 1st-gen Echo Show 8 **from macOS**. You don't need a Windows PC, a Linux VM or a patched fastboot. After the unlock you can install TWRP and **LineageOS (Android 11)** and turn the Echo into a Home Assistant panel, a bedside alarm clock, or an ordinary Android tablet with no Alexa and no Amazon account.
+
+It's an unofficial macOS port of amonet's `fastbrick.sh` (the exploit is by k4y0z and r0rt1z2). It talks to the device in fastboot directly over USB and has been tested on an Echo Show 8 1st gen and an Echo Show 5 1st gen with an Apple Silicon Mac. It supports the three MT8163 Echo Shows that amonet's unified `mt8163-echo-show` branch supports:
 
 | Device | Codename | Product (fastboot) | XDA thread | Tested on real hardware |
 | --- | --- | --- | --- | --- |
