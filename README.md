@@ -8,7 +8,7 @@ It's an unofficial macOS port of amonet's `fastbrick.sh` (the exploit is by k4y0
 | --- | --- | --- | --- | --- |
 | Echo Show 8, 1st gen (2019) | crown | `CROWN` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687/) | ✅ 2026-11-21 |
 | Echo Show 5, 1st gen (2019) | checkers | `CHECKERS` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900/) | ✅ 2026-12-01 |
-| Echo Show 5, 2nd gen (2021) | cronos | `CRONOS` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/) | not yet |
+| Echo Show 5, 2nd gen (2021) | cronos | `CRONOS` | [thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/) | ✅ 2026-12-07 |
 
 See [Tested devices](#tested-devices) for exactly what was run, and [docs/after-unlock.md](docs/after-unlock.md) for installing LineageOS and getting ADB working afterwards.
 
@@ -54,7 +54,7 @@ No adb/fastboot installation is needed for this script itself; you only need tho
 1. Download the amonet zip for your device from its XDA thread (login required) and extract it:
    - Show 8 1st gen: `amonet-crown-v2.0.2.zip`
    - Show 5 1st gen: `amonet-checkers-v2.0.2.zip`
-   - Show 5 2nd gen: `amonet-cronos-v2.0.1.zip`
+   - Show 5 2nd gen: `amonet-cronos-v2.0.2.zip`
 2. Note the directory that contains `bin/fastbrick.img` (e.g. `.../amonet-checkers-v2.0.2/amonet`). checkers' zip also carries `bin/fastbrick-20240709.img`; the script picks between them automatically from the device's LK build.
 3. Put the device in fastboot: power off, hold **Volume Down + Volume Up + Mute**, plug in power, wait for `=> FASTBOOT mode...`, then connect micro‑USB.
 4. Run the read-only checks first:
@@ -71,7 +71,7 @@ No adb/fastboot installation is needed for this script itself; you only need tho
 
    Type `YES` when prompted. Use `--serial <serial>` if more than one device is connected, and `-v` for the full command/response log.
 
-Only pinned payloads are trusted: crown v2.0.2 `fastbrick.img`, and both checkers v2.0.2 payloads (`fastbrick-20240709.img`, which unlocked a real unit, and the default `fastbrick.img` from the same zip). The cronos payload has not been verified yet and is refused until it is pinned. An unrecognized payload is **refused**. To pin a new one, verify it against the zip's published checksums, then add its digest to `KNOWN_IMAGES` deliberately — do not do this just to make a warning go away. `--yes` is intentionally allowed only with `--tcp` (the test device), never on real hardware.
+Only pinned payloads are trusted: crown v2.0.2 `fastbrick.img`, both checkers v2.0.2 payloads (`fastbrick-20240709.img`, which unlocked a real unit, and the default `fastbrick.img` from the same zip), and the cronos v2.0.2 `fastbrick.img` (verified on a real unit 2026-12-07, issue #3). An unrecognized payload is **refused**. To pin a new one, verify it against the zip's published checksums, then add its digest to `KNOWN_IMAGES` deliberately — do not do this just to make a warning go away. `--yes` is intentionally allowed only with `--tcp` (the test device), never on real hardware.
 
 ## What to expect
 
@@ -150,6 +150,8 @@ Exploit most likely successful (no response after download).
 It fired on the first attempt: the device went silent right after the download, without the `FAIL` reply crown gives. It came back in TWRP 3.7.0_9-0 (`checkers`) about 40 seconds later, and then took `lineage-18.1-20261101-UNOFFICIAL-checkers.zip` with the same sideload flow (install took 127 s). The bundled Linux `bin/fastboot` in the checkers zip is byte-identical to crown's, and the emulator confirms this script sends the same command sequence and payload bytes to a checkers unit.
 
 The device had never been set up or connected to Wi-Fi before the unlock.
+
+**Echo Show 5 2nd gen (cronos), 2026-12-07 (reported in [issue #3](https://github.com/DavidClawson/fastbrick-mac/issues/3)).** Model C76N8S family, July 2024 LK (`44072a3-20240709_162755`), amonet-cronos v2.0.2, Apple Silicon Mac. The reporter pinned the zip's `fastbrick.img` sha256 (`8217adc6…dcb20`) locally; the payload was accepted, the device went silent after the download (no `FAIL` reply), and the exploit fired on attempt 1. The hash is now pinned here. The zip's `profile.sh` ships a single payload, so pre-2024 LKs use the same image — but only the 2024 LK has a hardware-verified run so far.
 
 ## Credits and license
 

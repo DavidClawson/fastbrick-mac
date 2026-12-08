@@ -43,8 +43,11 @@ KNOWN_IMAGES = {
     # for pre-2024 LK builds, which no real unit has tested with this client yet.
     "c57acac911b8dc9c7f5fec2df25ba04ba8b70a26da14313c8a0d242e984d6091": "amonet-checkers v2.0.2 (20240709 LK)",
     "9c486bc2e5869eef19f292a145008f60581c2ba07c4cde9c64e913d2f1cdfcc7": "amonet-checkers v2.0.2",
-    # amonet-cronos: not verified yet. Pin its fastbrick.img sha256 here only
-    # after checking the download against the XDA thread.
+    # amonet-cronos v2.0.2 -> amonet/bin/fastbrick.img. Pinned from issue #3:
+    # verified on real hardware 2026-12-07 (LK 44072a3-20240709_162755,
+    # exploit fired on attempt 1). Reported full sha256; zip not re-verified
+    # against the XDA thread (login-walled) — cross-check if you can.
+    "8217adc6d3dad0998e3685f0a692b37ff7dfeb1476ede8f732480c1e2a9dcb20": "amonet-cronos v2.0.2",
 }
 
 # fastboot getvar product -> friendly name. Same exploit chain (MT8163
