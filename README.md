@@ -151,7 +151,7 @@ It fired on the first attempt: the device went silent right after the download, 
 
 The device had never been set up or connected to Wi-Fi before the unlock.
 
-**Echo Show 5 2nd gen (cronos), 2026-12-07 (reported in [issue #3](https://github.com/DavidClawson/fastbrick-mac/issues/3)).** Model C76N8S family, July 2024 LK (`44072a3-20240709_162755`), amonet-cronos v2.0.2, Apple Silicon Mac. The reporter pinned the zip's `fastbrick.img` sha256 (`8217adc6…dcb20`) locally; the payload was accepted, the device went silent after the download (no `FAIL` reply), and the exploit fired on attempt 1. The hash is now pinned here. The zip's `profile.sh` ships a single payload, so pre-2024 LKs use the same image — but only the 2024 LK has a hardware-verified run so far.
+**Echo Show 5 2nd gen (cronos), 2026-12-07 (reported in [issue #3](https://github.com/DavidClawson/fastbrick-mac/issues/3)).** Model C76N8S family, July 2024 LK (`44072a3-20240709_162755`), amonet-cronos v2.0.2, Apple Silicon Mac. The reporter pinned the zip's `fastbrick.img` sha256 (`8217adc6…dcb20`) locally; the payload was accepted, the device went silent after the download (no `FAIL` reply), and the exploit fired on attempt 1. The unlock took about 10 to 20 seconds, then the device rebooted into TWRP on its own. The reporter backed up Fire OS, then installed LineageOS, and everything worked. The unit was on Fire OS NS6573/7595N, so this says nothing about later builds such as NS65751/8892. The hash is now pinned here. The zip's `profile.sh` ships a single payload, so pre-2024 LKs use the same image — but only the 2024 LK has a hardware-verified run so far.
 
 ## Credits and license
 
